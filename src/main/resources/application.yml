@@ -1,0 +1,74 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /agent
+
+spring:
+  application:
+    name: crm-agent-platform
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/crm_agent_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 50
+          max-idle: 10
+          min-idle: 5
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.crm.agent.entity.db
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 多模型配置
+ai:
+  small-model:
+    base-url: ${AI_SMALL_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    api-key: ${AI_SMALL_API_KEY:}
+    model-name: qwen3-4b
+    temperature: 0.1
+    max-tokens: 512
+    # 小模型低时延场景建议 5s 内返回，200ms 会直接触发超时降级
+    timeout: 5000ms
+  large-model:
+    base-url: ${AI_LARGE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    api-key: ${AI_LARGE_API_KEY:}
+    model-name: qwen-plus
+    temperature: 0.7
+    max-tokens: 2048
+    timeout: 60000ms
+  intent:
+    confidence-threshold: 0.75
+    default-intent: default_chat
+
+# 线程池配置
+thread-pool:
+  core-size: 16
+  max-size: 32
+  queue-capacity: 1000
+  keep-alive-seconds: 60
+
+# 限流配置
+rate-limit:
+  default-limit: 1000
+  time-window-seconds: 60
+
+logging:
+  level:
+    com.crm.agent: info
